@@ -1,101 +1,353 @@
 {
-    "fileTypes": [
-        "sc",
-        "scd",
-        "quark"
-      ],
-      "foldingStartMarker": "\\{|\\/\\*",
-      "foldingStopMarker": "\\}|\\*\\/",
-      "name": "SuperCollider",
+  "name": "SuperCollider",
+  "scopeName": "source.supercollider",
+  "fileTypes": ["sc", "scd"],
+  "patterns": [{ "include": "#expression" }],
+  "repository": {
+    "expression": {
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#strings" },
+        { "include": "#symbols" },
+        { "include": "#chars" },
+        { "include": "#class-definition" },
+        { "include": "#method-definition" },
+        { "include": "#declarations" },
+        { "include": "#arg-pipes" },
+        { "include": "#keywords" },
+        { "include": "#numbers" },
+        { "include": "#environment-variables" },
+        { "include": "#primitives" },
+        { "include": "#keyword-arguments" },
+        { "include": "#classes" },
+        { "include": "#method-calls" },
+        { "include": "#function-calls" },
+        { "include": "#operators" },
+        { "include": "#punctuation" }
+      ]
+    },
+
+    "comments": {
       "patterns": [
         {
-          "match": "\\b(arg|var|classvar|const|this|thisThread|thisMethod|thisFunction|thisProcess|true|false|inf|nil)\\b",
-          "name": "keyword.control.supercollider"
+          "begin": "//",
+          "beginCaptures": {
+            "0": { "name": "punctuation.definition.comment.supercollider" }
+          },
+          "end": "$",
+          "name": "comment.line.double-slash.supercollider"
         },
-        {
-          "begin": "\"",
-          "end": "\"",
-          "name": "string.quoted.double.supercollider",
-          "patterns": [
-            {
-              "match": "\\\\.",
-              "name": "constant.character.escape.supercollider"
-            }
-          ]
-        },
+        { "include": "#block-comment" }
+      ]
+    },
+    "block-comment": {
+      "comment": "SuperCollider block comments nest.",
+      "begin": "/\\*",
+      "end": "\\*/",
+      "captures": {
+        "0": { "name": "punctuation.definition.comment.supercollider" }
+      },
+      "name": "comment.block.supercollider",
+      "patterns": [{ "include": "#block-comment" }]
+    },
+
+    "strings": {
+      "begin": "\"",
+      "beginCaptures": {
+        "0": { "name": "punctuation.definition.string.begin.supercollider" }
+      },
+      "end": "\"",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.string.end.supercollider" }
+      },
+      "name": "string.quoted.double.supercollider",
+      "patterns": [{ "include": "#escapes" }]
+    },
+    "escapes": {
+      "match": "\\\\.",
+      "name": "constant.character.escape.supercollider"
+    },
+
+    "symbols": {
+      "patterns": [
         {
           "begin": "'",
+          "beginCaptures": {
+            "0": { "name": "punctuation.definition.symbol.begin.supercollider" }
+          },
           "end": "'",
-          "name": "entity.name.symbol.supercollider",
-          "patterns": [
-            {
-              "match": "\\\\.",
-              "name": "constant.character.escape.supercollider"
-            }
-          ]
-        },
-        {
-          "match": "[a-z][a-zA-Z0-9_]*\\:",
-          "name": "support.name.tag.supercollider"
-        },
-        {
-          "captures": {
-            "1": {
-              "name": "entity.name.class.supercollider"
-            }
+          "endCaptures": {
+            "0": { "name": "punctuation.definition.symbol.end.supercollider" }
           },
-          "match": "^\\s*\\+*\\s*([A-Z]{1}[a-zA-Z0-9_]*)\\s*\\:{1}\\s*([A-Z]{1}[a-zA-Z0-9_]*)\\s*\\{"
+          "name": "constant.other.symbol.quoted.supercollider",
+          "patterns": [{ "include": "#escapes" }]
         },
         {
+          "match": "(\\\\)[A-Za-z_][A-Za-z0-9_]*",
           "captures": {
-            "1": {
-              "name": "entity.name.class.supercollider"
-            }
+            "1": { "name": "punctuation.definition.symbol.supercollider" }
           },
-          "match": "^([A-Z]{1}[a-zA-Z0-9_]*)[^a-zA-Z0-9_]"
+          "name": "constant.other.symbol.supercollider"
         },
         {
-          "match": "\\|[a-zA-Z0-9\\#\\[\\]\\\"\\_\\=\\.\\(\\)[[:space:]]\\,]+\\|",
-          "name": "variable.parameter.function.supercollider"
-        },
+          "comment": "Empty symbol: a lone backslash",
+          "match": "\\\\(?![A-Za-z_])",
+          "name": "constant.other.symbol.supercollider"
+        }
+      ]
+    },
+
+    "chars": {
+      "match": "\\$(?:\\\\.|.)",
+      "name": "constant.character.supercollider"
+    },
+
+    "class-definition": {
+      "comment": "Foo : Bar {   or   Foo {   at line start (class files)",
+      "match": "^\\s*([A-Z][A-Za-z0-9_]*)(?:\\s*(:)\\s*([A-Z][A-Za-z0-9_]*))?(?=\\s*\\{)",
+      "captures": {
+        "1": { "name": "entity.name.type.class.supercollider" },
+        "2": { "name": "punctuation.separator.inheritance.supercollider" },
+        "3": { "name": "entity.other.inherited-class.supercollider" }
+      }
+    },
+    "class-extension": {
+      "match": "^\\s*(\\+)\\s*([A-Z][A-Za-z0-9_]*)(?=\\s*\\{)",
+      "captures": {
+        "1": { "name": "storage.modifier.extension.supercollider" },
+        "2": { "name": "entity.name.type.class.supercollider" }
+      }
+    },
+    "method-definition": {
+      "patterns": [
+        { "include": "#class-extension" },
         {
+          "comment": "  *new {   or   foo {   or   + {   (binary operator methods) at line start",
+          "match": "^\\s*(\\*)?([a-z][A-Za-z0-9_]*|[-+*/<>=!@%&|^~?]+)\\s*(?=\\{)",
           "captures": {
-            "1": {
-              "name": "entity.name.class.supercollider"
-            }
+            "1": { "name": "storage.modifier.static.supercollider" },
+            "2": { "name": "entity.name.function.supercollider" }
+          }
+        }
+      ]
+    },
+
+    "declarations": {
+      "patterns": [
+        {
+          "match": "\\b(classvar|var|const)\\b",
+          "name": "storage.type.supercollider"
+        },
+        {
+          "comment": "arg a, b = 1, c;",
+          "begin": "\\b(arg)\\b",
+          "beginCaptures": { "1": { "name": "storage.type.supercollider" } },
+          "end": ";",
+          "endCaptures": {
+            "0": { "name": "punctuation.terminator.supercollider" }
           },
-          "match": "[^a-zA-Z0-9\\\\]([A-Z_]{1}[a-zA-Z0-9_]*)[^a-zA-Z0-9_]"
+          "patterns": [{ "include": "#parameter-list" }]
         },
         {
-          "match": "\\\\[a-zA-Z0-9\\_]+",
-          "name": "entity.name.symbol.supercollider"
-        },
+          "comment": "getter/setter markers in class var declarations: var <>foo, <bar",
+          "match": "(?<=var|,|\\s)(<>|<|>)(?=[a-z])",
+          "name": "storage.modifier.accessor.supercollider"
+        }
+      ]
+    },
+    "arg-pipes": {
+      "comment": "{ |a, b = 2 ... rest| }",
+      "begin": "(?<=\\{)\\s*(\\|)",
+      "beginCaptures": {
+        "1": { "name": "punctuation.definition.parameters.begin.supercollider" }
+      },
+      "end": "\\|",
+      "endCaptures": {
+        "0": { "name": "punctuation.definition.parameters.end.supercollider" }
+      },
+      "patterns": [{ "include": "#parameter-list" }]
+    },
+    "parameter-list": {
+      "patterns": [
+        { "include": "#comments" },
         {
-          "captures": {
-            "1": {
-              "name": "entity.name.function.supercollider"
-            }
+          "begin": "=",
+          "beginCaptures": {
+            "0": { "name": "keyword.operator.assignment.supercollider" }
           },
-          "match": "^\\s*(\\**[a-z]{1}[a-zA-Z0-9_]+)\\s*\\{"
+          "end": "(?=[,;|])",
+          "patterns": [{ "include": "#parameter-default" }]
+        },
+        { "match": "\\.\\.\\.", "name": "keyword.operator.rest.supercollider" },
+        {
+          "match": "[a-z][A-Za-z0-9_]*",
+          "name": "variable.parameter.supercollider"
         },
         {
-          "match": "\\~[a-z][a-zA-Z0-9_]*",
+          "match": ",",
+          "name": "punctuation.separator.parameter.supercollider"
+        }
+      ]
+    },
+    "parameter-default": {
+      "patterns": [
+        { "include": "#comments" },
+        { "include": "#strings" },
+        { "include": "#symbols" },
+        { "include": "#chars" },
+        { "include": "#keywords" },
+        { "include": "#numbers" },
+        { "include": "#classes" },
+        {
+          "begin": "\\(",
+          "end": "\\)",
+          "patterns": [{ "include": "#expression" }]
+        },
+        {
+          "begin": "\\[",
+          "end": "\\]",
+          "patterns": [{ "include": "#expression" }]
+        },
+        {
+          "begin": "#\\[",
+          "end": "\\]",
+          "patterns": [{ "include": "#expression" }]
+        },
+        { "include": "#operators" }
+      ]
+    },
+
+    "keywords": {
+      "patterns": [
+        {
+          "match": "\\b(true|false|nil|inf)\\b",
+          "name": "constant.language.supercollider"
+        },
+        {
+          "match": "\\b(this|super|thisProcess|thisThread|thisMethod|thisFunction|thisFunctionDef)\\b",
           "name": "variable.language.supercollider"
         },
         {
-          "match": "\\/\\/.*",
-          "name": "comment.single.supercollider"
+          "match": "\\b(currentEnvironment|topEnvironment)\\b",
+          "name": "variable.language.supercollider"
         },
         {
-          "begin": "\\/\\*",
-          "end": "\\*\\/",
-          "name": "comment.multiline.supercollider"
-        },
-        {
-          "comment": "source: ruby bundle",
-          "match": "\\b(0[xX][0-9A-Fa-f](?>_?[0-9A-Fa-f])*|\\d(?>_?\\d)*(\\.(?![^[:space:][:digit:]])(?>_?\\d)*)?([eE][-+]?\\d(?>_?\\d)*)?|0[bB][01]+)\\b",
-          "name": "constant.numeric.supercollider"
+          "comment": "Control-flow messages: not real keywords in SC, but styled as such for readability.",
+          "match": "\\b(if|while|for|forBy|do|switch|case|loop|collect|select|reject)\\b(?=\\s*[({])",
+          "name": "keyword.control.supercollider"
         }
-      ],
-      "scopeName": "source.supercollider"
+      ]
+    },
+
+    "numbers": {
+      "patterns": [
+        {
+          "comment": "radix: 16rFF, 2r1010, 36rZZ.Z",
+          "match": "(?<![A-Za-z0-9_.])\\d+r[0-9A-Za-z]+(?:\\.[0-9A-Za-z]+)?\\b",
+          "name": "constant.numeric.radix.supercollider"
+        },
+        {
+          "comment": "hex: 0xFF",
+          "match": "(?<![A-Za-z0-9_.])0x[0-9A-Fa-f]+\\b",
+          "name": "constant.numeric.hex.supercollider"
+        },
+        {
+          "comment": "scale degrees with accidentals: 4s, 3bb, 2s3 (cents), 1b25",
+          "match": "(?<![A-Za-z0-9_.])\\d+(?:s+|b+)(?:\\d+)?\\b",
+          "name": "constant.numeric.degree.supercollider"
+        },
+        {
+          "comment": "float/int, optional exponent, optional pi suffix: 1, 1.5, 1e-3, 2pi, 0.5pi",
+          "match": "(?<![A-Za-z0-9_.])\\d+(?:\\.\\d+)?(?:e[-+]?\\d+)?(pi)?\\b",
+          "captures": { "1": { "name": "constant.language.pi.supercollider" } },
+          "name": "constant.numeric.supercollider"
+        },
+        {
+          "match": "\\bpi\\b",
+          "name": "constant.language.pi.supercollider"
+        }
+      ]
+    },
+
+    "environment-variables": {
+      "match": "~[a-z][A-Za-z0-9_]*",
+      "name": "variable.other.environment.supercollider"
+    },
+
+    "primitives": {
+      "comment": "_PrimitiveName inside method bodies",
+      "match": "(?<![A-Za-z0-9_])_[A-Z][A-Za-z0-9_]*",
+      "name": "support.function.primitive.supercollider"
+    },
+
+    "keyword-arguments": {
+      "comment": "freq: 440   (but not the :: or class-inheritance colon)",
+      "match": "\\b([a-z][A-Za-z0-9_]*)(:)(?!:)",
+      "captures": {
+        "1": { "name": "variable.parameter.keyword.supercollider" },
+        "2": { "name": "punctuation.separator.keyword.supercollider" }
+      }
+    },
+
+    "classes": {
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b",
+      "name": "entity.name.type.class.supercollider"
+    },
+
+    "method-calls": {
+      "comment": "receiver.method  /  receiver.method_(x)",
+      "match": "(\\.)([a-z][A-Za-z0-9_]*)",
+      "captures": {
+        "1": { "name": "punctuation.accessor.supercollider" },
+        "2": { "name": "entity.name.function.method.supercollider" }
+      }
+    },
+
+    "function-calls": {
+      "comment": "method(receiver, ...) style calls, e.g. max(a, b)",
+      "match": "\\b([a-z][A-Za-z0-9_]*)(?=\\()",
+      "captures": { "1": { "name": "entity.name.function.supercollider" } }
+    },
+
+    "operators": {
+      "patterns": [
+        {
+          "comment": "adverbed binary op: +.x  *.t",
+          "match": "[-+*/%<>=!@&|^?]+\\.[a-z]+\\b",
+          "name": "keyword.operator.adverb.supercollider"
+        },
+        {
+          "comment": "binary op as message: a min: b is covered by keyword-arguments; here a.max(b) is a call",
+          "match": "!\\?|\\?\\?|\\?|->|<>|\\+\\+|\\+>|==|!=|===|!==|<=|>=|<<|>>|&&|\\|\\||[-+*/%<>!@&|^]+",
+          "name": "keyword.operator.supercollider"
+        },
+        {
+          "match": "=",
+          "name": "keyword.operator.assignment.supercollider"
+        },
+        {
+          "match": "#(?=\\[|\\{)",
+          "name": "storage.modifier.literal.supercollider"
+        },
+        {
+          "match": "#",
+          "name": "keyword.operator.multiple-assignment.supercollider"
+        }
+      ]
+    },
+
+    "punctuation": {
+      "patterns": [
+        {
+          "match": ";",
+          "name": "punctuation.terminator.statement.supercollider"
+        },
+        { "match": ",", "name": "punctuation.separator.comma.supercollider" },
+        {
+          "match": "\\.\\.\\.?",
+          "name": "keyword.operator.range.supercollider"
+        }
+      ]
+    }
+  }
 }

@@ -1,0 +1,108 @@
+{
+  "SynthDef": {
+    "prefix": "synthdef",
+    "description": "SynthDef with out, freq, amp and an envelope",
+    "body": [
+      "SynthDef(\\\\${1:name}, { |out = 0, freq = ${2:440}, amp = 0.1, gate = 1|",
+      "\tvar env = EnvGen.kr(Env.adsr, gate, doneAction: Done.freeSelf);",
+      "\tvar sig = ${3:SinOsc}.ar(freq) * env * amp;",
+      "\tOut.ar(out, sig ! 2);",
+      "}).add;$0"
+    ]
+  },
+  "Region": {
+    "prefix": "region",
+    "description": "Evaluation region ( ... )",
+    "body": ["(", "$0", ")"]
+  },
+  "waitForBoot": {
+    "prefix": "boot",
+    "description": "Boot the server, then run code",
+    "body": ["s.waitForBoot {", "\t$0", "};"]
+  },
+  "Pbind": {
+    "prefix": "pbind",
+    "description": "Pbind pattern",
+    "body": [
+      "Pbind(",
+      "\t\\\\instrument, \\\\${1:default},",
+      "\t\\\\degree, Pseq([${2:0, 2, 4, 5}], inf),",
+      "\t\\\\dur, ${3:0.25}",
+      ").play;$0"
+    ]
+  },
+  "Pdef": {
+    "prefix": "pdef",
+    "description": "Pdef with a Pbind",
+    "body": [
+      "Pdef(\\\\${1:name},",
+      "\tPbind(",
+      "\t\t\\\\instrument, \\\\${2:default},",
+      "\t\t\\\\degree, Pseq([${3:0, 2, 4}], inf),",
+      "\t\t\\\\dur, ${4:0.25}",
+      "\t)",
+      ").play;$0"
+    ]
+  },
+  "Ndef": {
+    "prefix": "ndef",
+    "description": "Ndef node proxy",
+    "body": [
+      "Ndef(\\\\${1:name}, {",
+      "\t${2:SinOsc.ar(440) * 0.1 ! 2}",
+      "}).play;$0"
+    ]
+  },
+  "Routine": {
+    "prefix": "routine",
+    "description": "Routine",
+    "body": ["Routine {", "\t$0", "}.play;"]
+  },
+  "Task": {
+    "prefix": "task",
+    "description": "Task (pausable routine)",
+    "body": ["Task {", "\t$0", "}.play;"]
+  },
+  "fork loop": {
+    "prefix": "fork",
+    "description": "fork with a loop",
+    "body": ["fork {", "\tloop {", "\t\t$1", "\t\t${2:1}.wait;", "\t};", "};$0"]
+  },
+  "if": {
+    "prefix": "if",
+    "description": "if/else",
+    "body": ["if (${1:condition}) {", "\t$2", "} {", "\t$3", "};$0"]
+  },
+  "do": {
+    "prefix": "do",
+    "description": "Iterate a collection",
+    "body": ["${1:collection}.do { |${2:item}, ${3:i}|", "\t$0", "};"]
+  },
+  "collect": {
+    "prefix": "collect",
+    "description": "Map a collection",
+    "body": ["${1:collection}.collect { |${2:item}|", "\t$0", "}"]
+  },
+  "Class": {
+    "prefix": "class",
+    "description": "Class definition (.sc file)",
+    "body": [
+      "${1:MyClass} : ${2:Object} {",
+      "\tvar <>${3:value};",
+      "",
+      "\t*new { |${3:value}|",
+      "\t\t^super.new.init(${3:value});",
+      "\t}",
+      "",
+      "\tinit { |val|",
+      "\t\t${3:value} = val;",
+      "\t}",
+      "}"
+    ]
+  },
+  "Method": {
+    "prefix": "method",
+    "description": "Method definition (.sc file)",
+    "body": ["${1:name} { |${2:args}|", "\t$0", "}"]
+  }
+}

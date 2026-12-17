@@ -1,97 +1,260 @@
 {
-    "name": "vscode-supercollider",
-    "displayName": "vscode-supercollider",
-    "description": "Language support for the SuperCollider language",
-    "version": "0.0.2",
-    "publisher": "jatinchowdhury18",
-    "homepage": "https://github.com/jatinchowdhury18/vscode-supercollider/blob/master/README.md",
-    "license": "MIT",
-    "engines": {
-        "vscode": "^1.32.0"
-    },
-    "categories": [
-        "Programming Languages"
+  "name": "supercollider-tools",
+  "displayName": "SuperCollider Tools",
+  "description": "SuperCollider language support: syntax highlighting, formatter and running files with sclang. Based on jatinchowdhury18/vscode-supercollider.",
+  "version": "0.1.0",
+  "publisher": "guilibre",
+  "homepage": "https://github.com/guilibre/vscode-supercollider#readme",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/guilibre/vscode-supercollider"
+  },
+  "activationEvents": [],
+  "main": "./out/src/extension.js",
+  "icon": "icon.png",
+  "contributes": {
+    "configuration": [
+      {
+        "type": "object",
+        "title": "SuperCollider Configuration",
+        "properties": {
+          "supercollider.sclangCmd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null,
+            "description": "Path to the sclang executable. When empty, the extension looks in the default install location for your OS, then on PATH."
+          },
+          "supercollider.format.spacing": {
+            "type": "boolean",
+            "default": true,
+            "description": "Normalize spaces around commas, keyword arguments and binary operators when formatting. Indentation is always fixed."
+          },
+          "supercollider.serverStatus": {
+            "type": "boolean",
+            "default": true,
+            "description": "Show the default server status (CPU, synths) in the status bar while sclang is running."
+          },
+          "supercollider.help.source": {
+            "type": "string",
+            "enum": [
+              "online",
+              "helpBrowser"
+            ],
+            "enumDescriptions": [
+              "Open docs.supercollider.online in your browser.",
+              "Open the SuperCollider HelpBrowser (needs sclang and the Qt GUI)."
+            ],
+            "default": "online",
+            "description": "Where Open Help shows documentation."
+          },
+          "supercollider.diagnostics": {
+            "type": "boolean",
+            "default": true,
+            "description": "Underline syntax errors, undefined classes and undefined variables in scripts (.scd) while sclang is running. The code is compiled, not run."
+          }
+        }
+      }
     ],
-    "repository": {
-        "type": "git",
-        "url": "https://github.com/jatinchowdhury18/vscode-supercollider"
-    },
-    "activationEvents": [
-        "onLanguage:supercollider",
-        "onCommand:supercollider.execInTerminal",
-        "onCommand:supercollider.killTerminal"
+    "keybindings": [
+      {
+        "command": "supercollider.evaluate",
+        "key": "ctrl+enter",
+        "mac": "cmd+enter",
+        "when": "editorLangId == supercollider && editorTextFocus"
+      },
+      {
+        "command": "supercollider.evaluateLine",
+        "key": "shift+enter",
+        "when": "editorLangId == supercollider && editorTextFocus && !suggestWidgetVisible"
+      },
+      {
+        "command": "supercollider.hardStop",
+        "key": "ctrl+.",
+        "mac": "cmd+.",
+        "when": "editorLangId == supercollider || supercollider.sclangRunning && !editorTextFocus"
+      },
+      {
+        "command": "supercollider.bootServer",
+        "key": "ctrl+b",
+        "mac": "cmd+b",
+        "when": "editorLangId == supercollider && editorTextFocus"
+      },
+      {
+        "command": "supercollider.execInTerminal",
+        "key": "ctrl+shift+b",
+        "when": "resourceExtname == .scd"
+      },
+      {
+        "command": "supercollider.openHelp",
+        "key": "ctrl+d",
+        "mac": "cmd+d",
+        "when": "editorLangId == supercollider && editorTextFocus"
+      }
     ],
-    "main": "./extension",
-    "icon": "icon.png",
-    "contributes": {
-        "configuration": [
-            {
-                "type": "object",
-                "title": "SuperCollider Configuration",
-                "properties": {
-                    "supercollider.sclangCmd": {
-                        "type": [
-                            "string",
-                            "null"
-                        ],
-                        "default": null,
-                        "description": "Specifies the correct sclang command for your SuperCollider installation."
-                    }
-                }
-            }
+    "commands": [
+      {
+        "command": "supercollider.evaluate",
+        "title": "Evaluate Selection or Region",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.evaluateLine",
+        "title": "Evaluate Line",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.hardStop",
+        "title": "Stop All Sounds (CmdPeriod)",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.startSclang",
+        "title": "Start sclang",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.stopSclang",
+        "title": "Stop sclang",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.restartSclang",
+        "title": "Restart sclang",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.recompile",
+        "title": "Recompile Class Library",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.bootServer",
+        "title": "Boot Server",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.rebootServer",
+        "title": "Reboot Server",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.quitServer",
+        "title": "Quit Server",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.toggleServer",
+        "title": "Boot or Quit Server",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.openHelp",
+        "title": "Open Help for Word at Cursor",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.showPostWindow",
+        "title": "Show Post Window",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.clearPostWindow",
+        "title": "Clear Post Window",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.execInTerminal",
+        "title": "Run this SuperCollider file in Terminal",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.killTerminal",
+        "title": "Kill the SuperCollider Terminal",
+        "category": "SuperCollider"
+      }
+    ],
+    "languages": [
+      {
+        "id": "supercollider",
+        "aliases": [
+          "SuperCollider",
+          "supercollider"
         ],
-        "keybindings": [
-            {
-                "command": "supercollider.execInTerminal",
-                "key": "ctrl+shift+b",
-                "when": "resourceExtname == .scd"
-            },
-            {
-                "command": "supercollider.killTerminal",
-                "key": "ctrl+."
-            }
+        "extensions": [
+          ".sc",
+          ".scd"
         ],
-        "commands": [
-            {
-                "command": "supercollider.execInTerminal",
-                "title": "Run this SuperCollider file in Terminal",
-                "category": "SuperCollider"
-            },
-            {
-                "command": "supercollider.killTerminal",
-                "title": "Kill the SuperCollider Terminal",
-                "category": "SuperCollider"
-            }
-        ],
-        "languages": [
-            {
-                "id": "supercollider",
-                "aliases": [
-                    "SuperCollider",
-                    "supercollider"
-                ],
-                "extensions": [
-                    ".sc",
-                    ".scd",
-                    ".schelp"
-                ],
-                "configuration": "./language-configuration.json"
-            }
-        ],
-        "grammars": [
-            {
-                "language": "supercollider",
-                "scopeName": "source.supercollider",
-                "path": "./syntaxes/supercollider.tmLanguage.json"
-            }
-        ]
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "supercollider",
+        "scopeName": "source.supercollider",
+        "path": "./syntaxes/supercollider.tmLanguage.json"
+      }
+    ],
+    "configurationDefaults": {
+      "[supercollider]": {
+        "editor.defaultFormatter": "guilibre.supercollider-tools"
+      }
     },
-    "devDependencies": {
-        "typescript": "^2.6.1",
-        "vscode": "^1.1.6",
-        "eslint": "^4.11.0",
-        "@types/node": "^7.0.43",
-        "@types/mocha": "^2.2.42",
-        "tar": ">=4.4.2"
-    }
+    "menus": {
+      "editor/context": [
+        {
+          "command": "supercollider.evaluate",
+          "when": "editorLangId == supercollider",
+          "group": "supercollider@1"
+        },
+        {
+          "command": "supercollider.hardStop",
+          "when": "editorLangId == supercollider",
+          "group": "supercollider@2"
+        },
+        {
+          "command": "supercollider.openHelp",
+          "when": "editorLangId == supercollider",
+          "group": "supercollider@3"
+        }
+      ]
+    },
+    "snippets": [
+      {
+        "language": "supercollider",
+        "path": "./snippets/supercollider.json"
+      }
+    ]
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/vscode": "~1.100.0",
+    "@vscode/vsce": "^4.1.1",
+    "eslint": "^10.17.0",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vscode-tmgrammar-test": "^0.1.3"
+  },
+  "author": "Guilherme Librelon",
+  "bugs": {
+    "url": "https://github.com/guilibre/vscode-supercollider/issues"
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "lint": "eslint .",
+    "package": "vsce package",
+    "pretest": "npm run compile",
+    "test": "node --test out/test/ && npm run test:grammar",
+    "test:grammar": "vscode-tmgrammar-test -g syntaxes/supercollider.tmLanguage.json \"test/grammar/*.test.*\""
+  }
 }
