@@ -2,7 +2,7 @@ import * as vscode from "vscode";
 import { format, type FormatOptions } from "./formatter";
 import { activateDiagnostics } from "./diagnosticsProvider";
 import { activateEnvVars } from "./envVarsProvider";
-import { activateInteractive } from "./interactive";
+import { activateInteractive, sclangPath } from "./interactive";
 import { activateLanguageFeatures } from "./languageFeatures";
 import type { Sclang } from "./sclang";
 import { getSymbols, type ScSymbol, type SymbolKind } from "./symbols";
@@ -58,33 +58,13 @@ function quote(path: string): string {
   return `"${path.replace(/"/g, '\\"')}"`;
 }
 
-function getSclangCmd(): string | null {
-  const cmd = vscode.workspace
-    .getConfiguration("supercollider")
-    .get<string | null>("sclangCmd");
-  return typeof cmd === "string" && cmd.trim() !== "" ? cmd.trim() : null;
-}
-
 async function execInTerminal(): Promise<void> {
   const editor = vscode.window.activeTextEditor;
   if (!editor) {
     vscode.window.showWarningMessage("SuperCollider: no active editor.");
     return;
   }
-  const sclang = getSclangCmd();
-  if (!sclang) {
-    const choice = await vscode.window.showErrorMessage(
-      'SuperCollider: "supercollider.sclangCmd" is not set.',
-      "Open Settings",
-    );
-    if (choice === "Open Settings") {
-      vscode.commands.executeCommand(
-        "workbench.action.openSettings",
-        "supercollider.sclangCmd",
-      );
-    }
-    return;
-  }
+  const sclang = sclangPath();
   await editor.document.save();
 
   const terminal = getTerminal();

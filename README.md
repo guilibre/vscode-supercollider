@@ -13,7 +13,9 @@ You must have SuperCollider installed.
 
 ## Features
  - Syntax highlighting
- - Interactive evaluation with a post window, like the SuperCollider IDE
+ - Interactive evaluation with a post window, like the SuperCollider IDE, and
+   an **▶ Evaluate** button above each `( ... )` region
+ - Commands for recording and for the meter, scope and node tree windows
  - Code formatter (*Format Document* / *Format Selection*)
  - Autocomplete, argument hints and hover for classes and methods
  - Go to definition (`F12`) of classes and methods, in the class library and quarks
@@ -68,7 +70,7 @@ directory:
 
 ```sh
 ln -s "$(nix build github:guilibre/vscode-supercollider --print-out-paths)/share/vscode/extensions/guilibre.supercollider-tools" \
-  ~/.vscode/extensions/guilibre.supercollider-tools-0.1.0
+  ~/.vscode/extensions/guilibre.supercollider-tools-0.2.0
 ```
 
 `nix develop` opens a shell with Node.js for working on the extension itself.
@@ -85,11 +87,15 @@ ln -s "$(nix build github:guilibre/vscode-supercollider --print-out-paths)/share
 
 On macOS use `Cmd` instead of `Ctrl`. The shortcuts only apply in
 SuperCollider files. A region is a block whose opening `(` is the first
-thing on its line, as in the SuperCollider IDE.
+thing on its line, as in the SuperCollider IDE. In scripts (`.scd`), an
+**▶ Evaluate** button above each region evaluates it with a click; turn it
+off with `"supercollider.codeLens": false`.
 
 Other commands, in the Command Palette under **SuperCollider**: start, stop
 and restart sclang, recompile the class library, reboot and quit the server,
-show and clear the post window.
+show and clear the post window, start and stop recording the server's output
+(`s.record`), and open the level meters, oscilloscope, frequency analyzer and
+node tree windows (these windows need sclang's Qt GUI).
 
 ## Autocomplete
 

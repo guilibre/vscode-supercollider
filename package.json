@@ -60,6 +60,11 @@
             "type": "boolean",
             "default": true,
             "description": "Underline syntax errors, undefined classes and undefined variables in scripts (.scd) while sclang is running. The code is compiled, not run."
+          },
+          "supercollider.codeLens": {
+            "type": "boolean",
+            "default": true,
+            "description": "Show an \"Evaluate\" button above each ( ... ) region in scripts (.scd)."
           }
         }
       }
@@ -157,6 +162,41 @@
         "category": "SuperCollider"
       },
       {
+        "command": "supercollider.showMeter",
+        "title": "Show Level Meters",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.showScope",
+        "title": "Show Oscilloscope",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.showFreqScope",
+        "title": "Show Frequency Analyzer",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.showNodeTree",
+        "title": "Show Node Tree",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.startRecording",
+        "title": "Start Recording",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.stopRecording",
+        "title": "Stop Recording",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.evaluateRange",
+        "title": "Evaluate Region",
+        "category": "SuperCollider"
+      },
+      {
         "command": "supercollider.openHelp",
         "title": "Open Help for Word at Cursor",
         "category": "SuperCollider"
@@ -225,6 +265,12 @@
           "when": "editorLangId == supercollider",
           "group": "supercollider@3"
         }
+      ],
+      "commandPalette": [
+        {
+          "command": "supercollider.evaluateRange",
+          "when": "false"
+        }
       ]
     },
     "snippets": [
@@ -254,7 +300,7 @@
     "lint": "eslint .",
     "package": "vsce package",
     "pretest": "npm run compile",
-    "test": "node --test out/test/ && npm run test:grammar",
+    "test": "node --test \"out/test/*.test.js\" && npm run test:grammar",
     "test:grammar": "vscode-tmgrammar-test -g syntaxes/supercollider.tmLanguage.json \"test/grammar/*.test.*\""
   }
 }

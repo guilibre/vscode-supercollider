@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert";
-import { findRegion } from "../src/regions";
+import { findRegion, findRegions } from "../src/regions";
 
 // "|" marks the cursor; returns the region text or null.
 function regionAt(src: string): string | null {
@@ -35,4 +35,16 @@ test("paren not at line start is not a region", () => {
 
 test("picks the right region among several", () => {
   assert.strictEqual(regionAt("(\na\n)\n(\nb|\n)\n(\nc\n)"), "(\nb\n)");
+});
+
+test("findRegions lists every region in order", () => {
+  const src = "a;\n(\nx\n)\nb = (\n1\n);\n(\ny\n).play;\n// (\n";
+  assert.deepStrictEqual(
+    findRegions(src).map((r) => src.slice(r.start, r.end)),
+    ["(\nx\n)", "(\ny\n)"],
+  );
+});
+
+test("findRegions ignores an unclosed region", () => {
+  assert.deepStrictEqual(findRegions("(\nx\n"), []);
 });
