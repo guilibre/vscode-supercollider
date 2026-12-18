@@ -40,6 +40,39 @@ elsewhere, set its full path:
 "supercollider.sclangCmd": "C:\\Program Files\\SuperCollider-3.14.1\\sclang.exe"
 ```
 
+## NixOS / Nix
+
+This repo is a Nix flake that builds the extension straight from source (tsc
+compile), so no Marketplace or Open VSX account is needed. Try it locally:
+
+```sh
+nix build github:guilibre/vscode-supercollider
+```
+
+This produces `result/share/vscode/extensions/guilibre.supercollider-tools`.
+To install it, with home-manager:
+
+```nix
+{
+  inputs.vscode-supercollider.url = "github:guilibre/vscode-supercollider";
+
+  # inside your home-manager config, using the input above:
+  programs.vscode.profiles.default.extensions = [
+    inputs.vscode-supercollider.packages.${pkgs.system}.default
+  ];
+}
+```
+
+Without home-manager, symlink the built extension into VS Code's extensions
+directory:
+
+```sh
+ln -s "$(nix build github:guilibre/vscode-supercollider --print-out-paths)/share/vscode/extensions/guilibre.supercollider-tools" \
+  ~/.vscode/extensions/guilibre.supercollider-tools-0.1.0
+```
+
+`nix develop` opens a shell with Node.js for working on the extension itself.
+
 ## Keyboard shortcuts
 | Shortcut       | Command                                                                                |
 | -------------- | -------------------------------------------------------------------------------------- |

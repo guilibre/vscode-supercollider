@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-18
+### Added
+  - Nix flake (`flake.nix`) that builds the extension from source with `buildNpmPackage`, so it can be installed on NixOS/Nix without the VS Code Marketplace or Open VSX. See the README's "NixOS / Nix" section.
+
 ## [0.1.0] - 2026-12-16
 This is the first release of this fork of
 [jatinchowdhury18/vscode-supercollider](https://github.com/jatinchowdhury18/vscode-supercollider),

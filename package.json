@@ -2,7 +2,7 @@
   "name": "supercollider-tools",
   "displayName": "SuperCollider Tools",
   "description": "SuperCollider language support: syntax highlighting, formatter and running files with sclang. Based on jatinchowdhury18/vscode-supercollider.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "guilibre",
   "homepage": "https://github.com/guilibre/vscode-supercollider#readme",
   "license": "MIT",
