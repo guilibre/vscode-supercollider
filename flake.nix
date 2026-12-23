@@ -47,7 +47,7 @@
           inherit version src;
 
           # Computed with: nix run nixpkgs#prefetch-npm-deps -- package-lock.json
-          npmDepsHash = "sha256-Z/e1lpNwjSo4wDyJuwtiaNpoGgzWy7lpdieAnnT/+Z8=";
+          npmDepsHash = "sha256-jC4bzQ6eSd/sRZpi1gARi0Z1cKoCQFEWNSblyri0uFA=";
 
           npmBuildScript = "compile";
           # There are no runtime dependencies to prune; everything in
@@ -80,7 +80,10 @@
         };
 
         devShells.default = pkgs.mkShell {
-          packages = with pkgs; [ nodejs_22 ];
+          packages = with pkgs; [
+            nodejs_22
+            npm-check-updates
+          ];
 
           shellHook = ''
             export PATH="$PWD/node_modules/.bin:$PATH"

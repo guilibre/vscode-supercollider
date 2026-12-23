@@ -61,6 +61,41 @@ export class OutputFilter {
   }
 }
 
+/**
+ * Watches sclang's startup output for the ready banner, which may arrive split
+ * across several chunks.
+ */
+export class ReadyDetector {
+  private tail = "";
+
+  /** Returns true once the banner has been seen. */
+  push(chunk: string): boolean {
+    this.tail = (this.tail + chunk).slice(-200);
+    if (!READY_RE.test(this.tail)) return false;
+    this.tail = "";
+    return true;
+  }
+
+  reset(): void {
+    this.tail = "";
+  }
+}
+
+/**
+ * The sclang executable to run: the configured value, or the default install
+ * location when it is empty. Accepts the terminal-style values older docs
+ * suggested, like `& "C:\...\sclang.exe"`.
+ */
+export function resolveSclangCmd(configured: unknown): string {
+  if (typeof configured !== "string" || configured.trim() === "") {
+    return findSclang();
+  }
+  return configured
+    .trim()
+    .replace(/^&\s*/, "")
+    .replace(/^"(.*)"$/, "$1");
+}
+
 /** Guesses where sclang is installed when the user did not configure it. */
 export function findSclang(): string {
   if (process.platform === "darwin") {
@@ -107,6 +142,7 @@ export class Sclang extends EventEmitter<SclangEvents> {
   private queue: string[] = [];
   /** Output being captured instead of posted, with its tag. */
   private capturing: { tag: string; text: string } | null = null;
+  private ready = new ReadyDetector();
 
   private setState(state: SclangState): void {
     this.state = state;
@@ -126,16 +162,19 @@ export class Sclang extends EventEmitter<SclangEvents> {
     this.proc = proc;
     this.setState("starting");
 
+    this.ready.reset();
+    // Decode as streams, so a multi-byte character split across chunks stays whole.
+    proc.stdout.setEncoding("utf8");
+    proc.stderr.setEncoding("utf8");
     const filter = new OutputFilter();
-    const onData = (data: Buffer): void => {
-      const text = data.toString("utf8");
+    const onData = (text: string): void => {
       for (const seg of filter.push(text)) {
         if (seg.type === "message") this.handleMessage(seg.text);
         else if (this.capturing) this.capturing.text += seg.text;
         else this.emit("output", seg.text);
       }
       // Printed after boot and after every library recompile.
-      if (this.state === "starting" && READY_RE.test(text)) {
+      if (this.state === "starting" && this.ready.push(text)) {
         this.setState("ready");
         for (const chunk of this.queue) proc.stdin.write(chunk);
         this.queue = [];
@@ -189,6 +228,7 @@ export class Sclang extends EventEmitter<SclangEvents> {
 
   recompile(): boolean {
     if (!this.proc) return false;
+    this.ready.reset();
     this.setState("starting");
     this.proc.stdin.write(RECOMPILE);
     return true;

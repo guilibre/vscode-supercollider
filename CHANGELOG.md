@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-12-23
+### Added
+  - Rename (`F2`), find references (`Shift+F12`) and highlighting for every variable, not only `~environment` variables: `var` locals, arguments (`|a, b|`, `arg`, `...rest`), instance variables, `classvar` and `const` in class files, and interpreter variables (`a`–`z`). Each is resolved by scope, so a variable of the same name in a nested function or another region is left alone, and a rename that would make a use refer to a different variable is refused.
+  - An **▶ Evaluate** CodeLens above each `( ... )` region in scripts (`.scd`). Setting: `supercollider.codeLens`.
+  - Commands to show the level meters, oscilloscope, frequency analyzer and node tree, and to start and stop recording the server's output.
+  - GitHub Actions CI: lint, unit and grammar tests, `nix flake check` and `nix build`.
+
+### Fixed
+  - Accented and other non-ASCII characters in sclang output no longer turn into `�` when they arrive split across two chunks.
+  - sclang is detected as ready even when its "Welcome to SuperCollider" banner arrives in more than one chunk; before, evaluated code could stay queued forever.
+  - *Run this SuperCollider file in Terminal* finds sclang in the default install location when `supercollider.sclangCmd` is not set, like interactive evaluation does, instead of showing an error.
+  - `npm test` failed on Node 22 because `node --test` was given a directory, so the grammar tests never ran either.
+  - The README's symlink example used the 0.1.0 directory name.
+
 ## [0.2.0] - 2026-12-18
 ### Added
   - Nix flake (`flake.nix`) that builds the extension from source with `buildNpmPackage`, so it can be installed on NixOS/Nix without the VS Code Marketplace or Open VSX. See the README's "NixOS / Nix" section.

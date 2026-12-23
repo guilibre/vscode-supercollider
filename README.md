@@ -13,12 +13,15 @@ You must have SuperCollider installed.
 
 ## Features
  - Syntax highlighting
- - Interactive evaluation with a post window, like the SuperCollider IDE
+ - Interactive evaluation with a post window, like the SuperCollider IDE, and
+   an **▶ Evaluate** button above each `( ... )` region
+ - Commands for recording and for the meter, scope and node tree windows
  - Code formatter (*Format Document* / *Format Selection*)
  - Autocomplete, argument hints and hover for classes and methods
  - Go to definition (`F12`) of classes and methods, in the class library and quarks
  - Errors underlined as you type: syntax errors, undefined classes and variables
- - Find references, rename and highlight `~environment` variables
+ - Find references, rename and highlight variables: `~environment` variables
+   across the workspace, locals, arguments and class variables by scope
  - Server status (CPU, synths) in the status bar
  - Help for the word under the cursor
  - Snippets for common SuperCollider code
@@ -68,7 +71,7 @@ directory:
 
 ```sh
 ln -s "$(nix build github:guilibre/vscode-supercollider --print-out-paths)/share/vscode/extensions/guilibre.supercollider-tools" \
-  ~/.vscode/extensions/guilibre.supercollider-tools-0.1.0
+  ~/.vscode/extensions/guilibre.supercollider-tools-0.3.0
 ```
 
 `nix develop` opens a shell with Node.js for working on the extension itself.
@@ -85,11 +88,15 @@ ln -s "$(nix build github:guilibre/vscode-supercollider --print-out-paths)/share
 
 On macOS use `Cmd` instead of `Ctrl`. The shortcuts only apply in
 SuperCollider files. A region is a block whose opening `(` is the first
-thing on its line, as in the SuperCollider IDE.
+thing on its line, as in the SuperCollider IDE. In scripts (`.scd`), an
+**▶ Evaluate** button above each region evaluates it with a click; turn it
+off with `"supercollider.codeLens": false`.
 
 Other commands, in the Command Palette under **SuperCollider**: start, stop
 and restart sclang, recompile the class library, reboot and quit the server,
-show and clear the post window.
+show and clear the post window, start and stop recording the server's output
+(`s.record`), and open the level meters, oscilloscope, frequency analyzer and
+node tree windows (these windows need sclang's Qt GUI).
 
 ## Autocomplete
 
@@ -126,18 +133,35 @@ ending with an operator, comma or dot, or the next line starting with
 `.method`) is checked as one. Class files (`.sc`) are not checked. Turn it off with
 `"supercollider.diagnostics": false`.
 
-## Environment variables
+## Variables
 
-On a `~variable`:
+On any variable, **Rename** (`F2`), **Find all references** (`Shift+F12`) and
+highlighting of its other uses work, with assignments (`x = ...`) highlighted
+differently from reads. Uses inside strings, symbols and comments, method
+names (`x.freq`, `freq(1)`) and keyword arguments (`freq: 440`) are ignored.
 
-- **Find all references** (`Shift+F12`) lists its uses in open SuperCollider
-  files and in the workspace's `.scd` and `.sc` files.
-- **Rename** (`F2`) renames it everywhere it is used (type the new name with or
-  without `~`).
-- Its other uses in the file are highlighted, assignments (`~x = ...`)
-  differently from reads.
+**`~environment` variables** are found in open SuperCollider files and in the
+workspace's `.scd` and `.sc` files, and renamed everywhere (type the new name
+with or without `~`).
 
-Uses inside strings, symbols and comments are ignored.
+**Other variables** are renamed in their own file, following their scope:
+
+- `var` locals and arguments (`|freq, amp|`, `arg freq;`, `...rest`), in
+  functions, methods and `( ... )` regions. A variable with the same name in a
+  nested function is a different variable, and each region or loose statement
+  of a script is evaluated on its own, so its `var`s are separate too.
+- In class files, instance variables (`var <>freq`), `classvar` and `const`.
+  Renaming an instance variable with `<` or `>` also renames its getter or
+  setter, so code that calls them (`x.freq`) needs updating by hand, as do
+  subclasses and class extensions in other files.
+- Interpreter variables: single letters `a` to `z` used without a declaration
+  in scripts. They are shared by the whole file, and their new name must also
+  be a single letter.
+
+The rename is refused when the new name is already used in the same scope,
+or when it would change what another use refers to (hiding an outer variable
+or being hidden by an inner one). Variables declared in a superclass, in
+another file, can't be renamed.
 
 ## Status bar
 

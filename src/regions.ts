@@ -7,20 +7,17 @@ export interface Region {
 }
 
 /**
- * Finds the code block to evaluate around `offset`, as the SuperCollider IDE does:
- * the top-level parenthesized region containing the cursor, where the `(` is the
- * first token on its line. Parens inside strings, symbols and comments are ignored.
- *
- * Returns { start, end } (end exclusive, covering the closing paren) or null when the
- * cursor is not inside such a region.
+ * Finds every evaluation region in `src`, as the SuperCollider IDE does: a
+ * top-level parenthesized block whose `(` is the first token on its line.
+ * Parens inside strings, symbols and comments are ignored.
  */
-export function findRegion(src: string, offset: number): Region | null {
-  const tokens = tokenize(src);
+export function findRegions(src: string): Region[] {
+  const regions: Region[] = [];
   let depth = 0;
   let regionStart = -1;
   let lineStart = true; // no significant token yet on the current line
 
-  for (const t of tokens) {
+  for (const t of tokenize(src)) {
     if (t.type === "newline") {
       lineStart = true;
       continue;
@@ -35,18 +32,26 @@ export function findRegion(src: string, offset: number): Region | null {
     } else if (t.type === "close" && depth > 0) {
       depth--;
       if (depth === 0 && regionStart >= 0) {
-        const end = t.start + 1;
-        if (offset >= regionStart && offset <= end) {
-          return { start: regionStart, end };
-        }
+        regions.push({ start: regionStart, end: t.start + 1 });
         regionStart = -1;
       }
     }
     if (depth === 0 && t.type !== "close") {
       regionStart = -1;
     }
-    if (t.start > offset && depth === 0) break;
     lineStart = false;
   }
-  return null;
+  return regions;
+}
+
+/**
+ * Finds the region containing `offset` (the parens themselves included).
+ *
+ * Returns { start, end } (end exclusive, covering the closing paren) or null when the
+ * cursor is not inside such a region.
+ */
+export function findRegion(src: string, offset: number): Region | null {
+  return (
+    findRegions(src).find((r) => offset >= r.start && offset <= r.end) ?? null
+  );
 }

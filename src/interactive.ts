@@ -1,6 +1,11 @@
 import * as vscode from "vscode";
-import { findRegion } from "./regions";
-import { MARKER, Sclang, findSclang, type SclangState } from "./sclang";
+import { findRegion, findRegions } from "./regions";
+import {
+  MARKER,
+  Sclang,
+  resolveSclangCmd,
+  type SclangState,
+} from "./sclang";
 import {
   parseStatus,
   statusReporterCode,
@@ -9,6 +14,13 @@ import {
 } from "./serverStatus";
 
 const HELP_URL = "https://docs.supercollider.online";
+
+/** The sclang executable: the configured one, or the default install location. */
+export function sclangPath(): string {
+  return resolveSclangCmd(
+    vscode.workspace.getConfiguration("supercollider").get("sclangCmd"),
+  );
+}
 
 /** Tag prefix identifying "replace the active editor's text" captures. */
 const SET_DOCUMENT_TAG_PREFIX = "setdoc";
@@ -170,19 +182,6 @@ export function activateInteractive(context: vscode.ExtensionContext): Sclang {
       });
   });
 
-  const sclangPath = (): string => {
-    const cmd = vscode.workspace
-      .getConfiguration("supercollider")
-      .get<string | null>("sclangCmd");
-    return typeof cmd === "string" && cmd.trim() !== ""
-      ? // Accept the terminal-style values older docs suggested: & "C:\...\sclang.exe"
-        cmd
-          .trim()
-          .replace(/^&\s*/, "")
-          .replace(/^"(.*)"$/, "$1")
-      : findSclang();
-  };
-
   const start = (): void => {
     if (sclang.proc) return;
     post.show(true);
@@ -229,7 +228,10 @@ export function activateInteractive(context: vscode.ExtensionContext): Sclang {
     evaluate(code);
   };
 
-  const cmd = (name: string, fn: () => unknown): void => {
+  const cmd = <A extends unknown[]>(
+    name: string,
+    fn: (...args: A) => unknown,
+  ): void => {
     context.subscriptions.push(vscode.commands.registerCommand(name, fn));
   };
 
@@ -292,6 +294,71 @@ export function activateInteractive(context: vscode.ExtensionContext): Sclang {
     else if (word) url = `${HELP_URL}/Search.html#${encodeURIComponent(word)}`;
     vscode.env.openExternal(vscode.Uri.parse(url));
   });
+  // Server windows and recording. The windows need sclang's Qt GUI.
+  const serverCmds: [string, string][] = [
+    ["supercollider.showMeter", "Server.default.meter;"],
+    ["supercollider.showScope", "Server.default.scope;"],
+    ["supercollider.showFreqScope", "Server.default.freqscope;"],
+    ["supercollider.showNodeTree", "Server.default.plotTree;"],
+    ["supercollider.startRecording", "Server.default.record;"],
+    ["supercollider.stopRecording", "Server.default.stopRecording;"],
+  ];
+  for (const [name, code] of serverCmds) cmd(name, () => evaluate(code, true));
+
+  // --- "▶ Evaluate" above each ( ... ) region --------------------------
+  cmd(
+    "supercollider.evaluateRange",
+    (uri: vscode.Uri, range: vscode.Range) => {
+      const editor = vscode.window.visibleTextEditors.find(
+        (e) => e.document.uri.toString() === uri.toString(),
+      );
+      const doc =
+        editor?.document ??
+        vscode.workspace.textDocuments.find(
+          (d) => d.uri.toString() === uri.toString(),
+        );
+      if (!doc) return;
+      const code = doc.getText(range);
+      if (code.trim() === "") return;
+      if (editor) flashRange(editor, range);
+      evaluate(code);
+    },
+  );
+  const codeLensChanged = new vscode.EventEmitter<void>();
+  context.subscriptions.push(
+    codeLensChanged,
+    vscode.languages.registerCodeLensProvider(
+      { language: "supercollider", pattern: "**/*.scd" },
+      {
+        onDidChangeCodeLenses: codeLensChanged.event,
+        provideCodeLenses(document) {
+          const enabled = vscode.workspace
+            .getConfiguration("supercollider")
+            .get<boolean>("codeLens", true);
+          if (!enabled) return [];
+          const text = document.getText();
+          return findRegions(text).map((r) => {
+            const range = new vscode.Range(
+              document.positionAt(r.start),
+              document.positionAt(r.end),
+            );
+            return new vscode.CodeLens(range, {
+              title: "$(play) Evaluate",
+              tooltip: "Evaluate this region",
+              command: "supercollider.evaluateRange",
+              arguments: [document.uri, range],
+            });
+          });
+        },
+      },
+    ),
+    vscode.workspace.onDidChangeConfiguration((e) => {
+      if (e.affectsConfiguration("supercollider.codeLens")) {
+        codeLensChanged.fire();
+      }
+    }),
+  );
+
   cmd("supercollider.showPostWindow", () => post.show(true));
   cmd("supercollider.clearPostWindow", () => post.clear());
 

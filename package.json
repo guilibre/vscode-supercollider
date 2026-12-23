@@ -2,12 +2,12 @@
   "name": "supercollider-tools",
   "displayName": "SuperCollider Tools",
   "description": "SuperCollider language support: syntax highlighting, formatter and running files with sclang. Based on jatinchowdhury18/vscode-supercollider.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "guilibre",
   "homepage": "https://github.com/guilibre/vscode-supercollider#readme",
   "license": "MIT",
   "engines": {
-    "vscode": "^1.100.0"
+    "vscode": "^1.150.0"
   },
   "categories": [
     "Programming Languages"
@@ -60,6 +60,11 @@
             "type": "boolean",
             "default": true,
             "description": "Underline syntax errors, undefined classes and undefined variables in scripts (.scd) while sclang is running. The code is compiled, not run."
+          },
+          "supercollider.codeLens": {
+            "type": "boolean",
+            "default": true,
+            "description": "Show an \"Evaluate\" button above each ( ... ) region in scripts (.scd)."
           }
         }
       }
@@ -157,6 +162,41 @@
         "category": "SuperCollider"
       },
       {
+        "command": "supercollider.showMeter",
+        "title": "Show Level Meters",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.showScope",
+        "title": "Show Oscilloscope",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.showFreqScope",
+        "title": "Show Frequency Analyzer",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.showNodeTree",
+        "title": "Show Node Tree",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.startRecording",
+        "title": "Start Recording",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.stopRecording",
+        "title": "Stop Recording",
+        "category": "SuperCollider"
+      },
+      {
+        "command": "supercollider.evaluateRange",
+        "title": "Evaluate Region",
+        "category": "SuperCollider"
+      },
+      {
         "command": "supercollider.openHelp",
         "title": "Open Help for Word at Cursor",
         "category": "SuperCollider"
@@ -225,6 +265,12 @@
           "when": "editorLangId == supercollider",
           "group": "supercollider@3"
         }
+      ],
+      "commandPalette": [
+        {
+          "command": "supercollider.evaluateRange",
+          "when": "false"
+        }
       ]
     },
     "snippets": [
@@ -235,12 +281,12 @@
     ]
   },
   "devDependencies": {
-    "@types/node": "^22.20.8",
-    "@types/vscode": "~1.100.0",
+    "@types/node": "^26.6.12",
+    "@types/vscode": "~1.150.0",
     "@vscode/vsce": "^4.1.1",
     "eslint": "^10.17.0",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.76.0",
+    "typescript-eslint": "^8.77.0",
     "vscode-tmgrammar-test": "^0.1.3"
   },
   "author": "Guilherme Librelon",
@@ -254,7 +300,7 @@
     "lint": "eslint .",
     "package": "vsce package",
     "pretest": "npm run compile",
-    "test": "node --test out/test/ && npm run test:grammar",
+    "test": "node --test \"out/test/*.test.js\" && npm run test:grammar",
     "test:grammar": "vscode-tmgrammar-test -g syntaxes/supercollider.tmLanguage.json \"test/grammar/*.test.*\""
   }
 }
